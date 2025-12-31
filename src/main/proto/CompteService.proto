@@ -1,0 +1,127 @@
+/**
+ * Définition du service gRPC CompteService avec Protobuf 3
+ *
+ * Ce fichier définit le contrat d'interface pour le service gRPC de gestion
+ * des comptes bancaires. Il utilise Protocol Buffers (Protobuf) version 3
+ * pour définir les messages et les services RPC.
+ *
+ * Le fichier est utilisé pour :
+ * - Générer automatiquement les classes Java côté serveur
+ * - Générer les clients gRPC dans différents langages
+ * - Définir le format binaire des messages échangés
+ * - Assurer la compatibilité ascendante des APIs
+ *
+ * Le service fournit des opérations CRUD complètes sur les comptes bancaires
+ * ainsi que des fonctionnalités de statistiques et d'analyse.
+ *
+ * @author Halmaoui Abdellah
+ * @version 1.0
+ * @since 2025
+ */
+
+syntax = "proto3";
+
+option java_package = "ma.projet.grpc.stubs";
+option java_multiple_files = true;
+
+// Enumération pour le type de compte bancaire
+enum TypeCompte {
+    COURANT = 0;  // Compte courant pour les opérations quotidiennes
+    EPARGNE = 1;  // Compte épargne pour l'épargne à long terme
+}
+
+// Message représentant un compte bancaire complet
+message Compte {
+    string id = 1;           // Identifiant unique du compte (UUID)
+    float solde = 2;         // Solde actuel du compte
+    string dateCreation = 3; // Date de création au format ISO
+    TypeCompte type = 4;     // Type de compte (COURANT ou EPARGNE)
+}
+
+// Message pour la requête de création ou mise à jour d'un compte
+message CompteRequest {
+    float solde = 1;         // Solde initial du compte
+    string dateCreation = 2; // Date de création du compte
+    TypeCompte type = 3;     // Type de compte souhaité
+}
+
+// Message pour les statistiques de solde des comptes
+message SoldeStats {
+    int32 count = 1;   // Nombre total de comptes en base
+    float sum = 2;     // Somme totale de tous les soldes
+    float average = 3; // Moyenne des soldes calculée
+}
+
+// ===== MESSAGES POUR LES REQUÊTES ET RÉPONSES RPC =====
+
+// Requête pour obtenir tous les comptes (pas de paramètres)
+message GetAllComptesRequest {}
+
+// Réponse contenant la liste complète des comptes
+message GetAllComptesResponse {
+    repeated Compte comptes = 1; // Liste des comptes (repeated = array)
+}
+
+// Requête pour obtenir un compte spécifique par son ID
+message GetCompteByIdRequest {
+    string id = 1; // Identifiant du compte à rechercher
+}
+
+// Réponse contenant le compte demandé (ou erreur si non trouvé)
+message GetCompteByIdResponse {
+    Compte compte = 1; // Le compte trouvé
+}
+
+// Requête pour obtenir les statistiques de solde (pas de paramètres)
+message GetTotalSoldeRequest {}
+
+// Réponse contenant les statistiques calculées
+message GetTotalSoldeResponse {
+    SoldeStats stats = 1; // Statistiques de solde
+}
+
+// Requête pour sauvegarder un nouveau compte
+message SaveCompteRequest {
+    CompteRequest compte = 1; // Données du compte à créer
+}
+
+// Réponse contenant le compte créé avec son ID généré
+message SaveCompteResponse {
+    Compte compte = 1; // Le compte créé avec son ID
+}
+
+// ===== DÉFINITION DU SERVICE gRPC =====
+
+/**
+ * Service gRPC CompteService - API bancaire performante
+ *
+ * Ce service définit les méthodes RPC disponibles pour les clients gRPC.
+ * Chaque méthode correspond à une opération métier sur les comptes bancaires.
+ * Les méthodes sont exécutées de manière asynchrone avec des StreamObserver.
+ */
+service CompteService {
+
+    /**
+     * Récupère tous les comptes bancaires
+     * Équivalent GraphQL: query { allComptes { ... } }
+     */
+    rpc AllComptes(GetAllComptesRequest) returns (GetAllComptesResponse);
+
+    /**
+     * Recherche un compte par son identifiant
+     * Équivalent GraphQL: query { compteById(id: "...") { ... } }
+     */
+    rpc CompteById(GetCompteByIdRequest) returns (GetCompteByIdResponse);
+
+    /**
+     * Calcule les statistiques de solde
+     * Équivalent GraphQL: query { totalSolde { ... } }
+     */
+    rpc TotalSolde(GetTotalSoldeRequest) returns (GetTotalSoldeResponse);
+
+    /**
+     * Crée un nouveau compte bancaire
+     * Équivalent GraphQL: mutation { saveCompte(compte: {...}) { ... } }
+     */
+    rpc SaveCompte(SaveCompteRequest) returns (SaveCompteResponse);
+}
